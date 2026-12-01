@@ -168,7 +168,10 @@ class RecordsTest(unittest.TestCase):
         import tempfile
         from agents import records
         self.R = records
-        records.DB_PATH = Path(tempfile.mkdtemp()) / "t.sqlite3"
+        temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        self.addCleanup(setattr, records, "DB_PATH", records.DB_PATH)
+        records.DB_PATH = Path(temp_dir.name) / "t.sqlite3"
         self.o = records.new_owner()
 
     def test_penalties_once_and_no_duplicate_records(self):
